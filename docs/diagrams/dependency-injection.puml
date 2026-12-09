@@ -1,0 +1,69 @@
+@startuml
+
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+
+title LogHub - Dependency Injection
+
+class Program
+
+class CompositionRoot {
+    +Build(logPath, configPath) : ServiceProvider
+}
+
+class ServiceCollection
+class ServiceProvider
+interface IServiceScope
+
+interface IConfigService
+class ConfigService
+class ClassicConfigService
+class LazyConfigService
+
+interface ILogConfiguration
+interface ILogSource
+interface ILogParser
+interface ILogFilter
+interface ILogFormatter
+interface ILogSink
+
+class LogPipeline
+class LogSinkRegistry
+class SinkDiscovery
+
+Program ..> CompositionRoot
+Program ..> IServiceScope
+Program ..> LogPipeline
+
+CompositionRoot ..> ServiceCollection
+CompositionRoot ..> ServiceProvider
+CompositionRoot ..> LogSinkRegistry
+
+ServiceCollection ..> ServiceProvider : Build
+ServiceProvider ..> IServiceScope : CreateScope
+
+IConfigService <|.. ConfigService
+IConfigService <|.. ClassicConfigService
+IConfigService <|.. LazyConfigService
+
+ServiceProvider ..> IConfigService : Singleton
+ServiceProvider ..> ILogConfiguration : Singleton
+ServiceProvider ..> ILogSource : Singleton
+ServiceProvider ..> LogSinkRegistry : Singleton
+
+ServiceProvider ..> ILogParser : Transient
+ServiceProvider ..> ILogFilter : Transient
+ServiceProvider ..> ILogFormatter : Transient
+
+IServiceScope ..> LogPipeline : Scoped
+IServiceScope ..> ILogSink : Scoped
+
+LogPipeline --> ILogSource
+LogPipeline --> ILogParser
+LogPipeline --> ILogFilter
+LogPipeline --> ILogSink
+
+SinkDiscovery ..> LogSinkRegistry
+LogSinkRegistry ..> ILogSink : creates
+
+@enduml
