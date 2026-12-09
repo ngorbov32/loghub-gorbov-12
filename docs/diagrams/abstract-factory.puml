@@ -1,0 +1,67 @@
+@startuml
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+
+abstract class HeroFactory {
+    +CreateMovement() : Movement
+    +CreateWeapon() : Weapon
+}
+
+abstract class Weapon {
+    +Hit() : void
+}
+
+abstract class Movement {
+    +Move() : void
+}
+
+class ElfFactory
+class VoinFactory
+class StrikeHeroFactory
+class Arbalet
+class Sword
+class FlyMovement
+class RunMovement
+
+class Hero {
+    -weapon : Weapon
+    -movement : Movement
+    +Hero(factory : HeroFactory)
+    +Run() : void
+    +Hit() : void
+}
+
+class App {
+    +Run() : void
+    -Run(heroFactory : HeroFactory)
+}
+
+HeroFactory <|-- ElfFactory
+HeroFactory <|-- VoinFactory
+HeroFactory <|-- StrikeHeroFactory
+
+Weapon <|-- Arbalet
+Weapon <|-- Sword
+
+Movement <|-- FlyMovement
+Movement <|-- RunMovement
+
+ElfFactory ..> FlyMovement : creates
+ElfFactory ..> Arbalet : creates
+
+VoinFactory ..> RunMovement : creates
+VoinFactory ..> Sword : creates
+
+StrikeHeroFactory ..> RunMovement : creates
+StrikeHeroFactory ..> Arbalet : creates
+
+Hero --> Weapon
+Hero --> Movement
+Hero ..> HeroFactory
+
+App ..> Hero
+App ..> ElfFactory
+App ..> VoinFactory
+App ..> StrikeHeroFactory
+
+@enduml
