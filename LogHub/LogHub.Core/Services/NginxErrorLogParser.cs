@@ -12,22 +12,36 @@ public partial class NginxErrorLogParser : ILogParser
 
     public LogEntry? Parse(string rawLine)
     {
-        if (string.IsNullOrWhiteSpace(rawLine)) return null;
+        if (string.IsNullOrWhiteSpace(rawLine))
+            return null;
 
         var match = LogRegex().Match(rawLine);
-        if (!match.Success) return null;
 
-        var timestamp = DateTime.ParseExact(
+        if (!match.Success)
+            return null;
+
+        if (!DateTime.TryParseExact(
             match.Groups["date"].Value,
             "yyyy/MM/dd HH:mm:ss",
-            CultureInfo.InvariantCulture);
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out var timestamp))
+        {
+            return null;
+        }
 
         var level = match.Groups["level"].Value;
+
         var status = match.Groups["status"].Success
             ? int.Parse(match.Groups["status"].Value)
-            : 500;
+            : 0;
+
         var message = match.Groups["msg"].Value.Trim();
 
-        return new LogEntry(timestamp, level, status, message);
+        return new LogEntry(
+            timestamp,
+            level,
+            status,
+            message);
     }
 }

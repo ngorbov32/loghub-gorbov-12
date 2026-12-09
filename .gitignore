@@ -351,3 +351,10 @@ MigrationBackup/
 
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
+# LogHub output files
+/filtered_errors.txt
+/loghub.db
+/loghub.db-shm
+/loghub.db-wal
+
+!LogHub/samples/*.log

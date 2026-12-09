@@ -1,0 +1,105 @@
+@startuml
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+hide empty members
+
+class LogPipeline {
+    +Process(criteria) : ProcessingResult
+    +Execute(criteria)
+}
+
+interface ILogSource
+interface ILogParser
+interface ILogFilter
+interface ILogFormatter
+interface ILogSink
+interface ILogConfiguration
+interface ILogSinkFactory
+
+class ProcessingResult {
+    +Entries
+    +Written : int
+    +Skipped : int
+}
+
+class FileLogSource
+class InMemoryLogSource
+
+class PlainLogParser
+class NginxErrorLogParser
+
+class SeverityLogFilter
+class StatusCodeLogFilter
+
+class PlainLogFormatter
+class JsonLogFormatter
+class CsvLogFormatter
+class NginxLogFormatter
+
+class ConsoleLogSink
+class FileLogSink
+class SqliteLogSink
+class InMemoryLogSink
+class StatisticsLogSink
+
+class FileLogConfiguration
+class LogSinkRegistry
+class SinkDiscovery
+class ConsoleSinkFactory
+class FileSinkFactory
+class SqliteSinkFactory
+class StatisticsSinkFactory
+class Program
+
+LogPipeline --> ILogSource
+LogPipeline --> ILogParser
+LogPipeline --> ILogFilter
+LogPipeline --> ILogSink
+LogPipeline ..> ProcessingResult
+
+ILogSource <|.. FileLogSource
+ILogSource <|.. InMemoryLogSource
+
+ILogParser <|.. PlainLogParser
+ILogParser <|.. NginxErrorLogParser
+
+ILogFilter <|.. SeverityLogFilter
+ILogFilter <|.. StatusCodeLogFilter
+
+ILogFormatter <|.. PlainLogFormatter
+ILogFormatter <|.. JsonLogFormatter
+ILogFormatter <|.. CsvLogFormatter
+ILogFormatter <|.. NginxLogFormatter
+
+ILogSink <|.. ConsoleLogSink
+ILogSink <|.. FileLogSink
+ILogSink <|.. SqliteLogSink
+ILogSink <|.. InMemoryLogSink
+ILogSink <|.. StatisticsLogSink
+
+ConsoleLogSink --> ILogFormatter
+FileLogSink --> ILogFormatter
+
+ILogConfiguration <|.. FileLogConfiguration
+
+LogSinkRegistry --> ILogSinkFactory
+SinkDiscovery ..> LogSinkRegistry
+
+ILogSinkFactory <|.. ConsoleSinkFactory
+ILogSinkFactory <|.. FileSinkFactory
+ILogSinkFactory <|.. SqliteSinkFactory
+ILogSinkFactory <|.. StatisticsSinkFactory
+
+ConsoleSinkFactory ..> ConsoleLogSink
+FileSinkFactory ..> FileLogSink
+SqliteSinkFactory ..> SqliteLogSink
+StatisticsSinkFactory ..> StatisticsLogSink
+
+Program ..> SinkDiscovery
+Program ..> LogPipeline
+Program ..> ILogConfiguration
+Program ..> ILogParser
+Program ..> ILogFilter
+Program ..> ILogFormatter
+
+@enduml
