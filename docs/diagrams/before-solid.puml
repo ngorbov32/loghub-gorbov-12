@@ -1,0 +1,60 @@
+@startuml
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+
+class LogProcessingModule {
+    -_configPath : string
+    -_config : Dictionary
+    -_connection : FakeDbConnection
+    -_fileWriter : StreamWriter
+    -_written : int
+    -_skipped : int
+    -LoadConfig()
+    -OpenSinks()
+    -ParseLine()
+    -Format()
+    -Write()
+    -SeverityToInt()
+    +Run(logPath)
+}
+
+class LogRecord {
+    +Date : DateTime
+    +Severity : string
+    +Message : string
+}
+
+interface ILogSink {
+    +Write(text)
+    +Flush()
+    +BeginTransaction()
+    +Commit()
+    +Rollback()
+    +Rotate()
+    +GetFileSize()
+    +SetConsoleColor(color)
+}
+
+class FakeDbConnection
+class StreamWriter
+class File
+class Console
+
+LogProcessingModule --> FakeDbConnection
+LogProcessingModule --> StreamWriter
+LogProcessingModule ..> LogRecord
+LogProcessingModule ..> File
+LogProcessingModule ..> Console
+
+note right of LogProcessingModule
+    SRP: много ответственностей
+    OCP: зависимость от switch
+    DIP: конкретные зависимости
+end note
+
+note right of ILogSink
+    ISP: избыточный интерфейс
+    Риск нарушения LSP
+end note
+
+@enduml

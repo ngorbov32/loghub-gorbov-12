@@ -9,17 +9,38 @@ public class LogPipeline(
     ILogFilter filter,
     IEnumerable<ILogSink> sinks)
 {
-    public IReadOnlyList<LogEntry> Execute(LogFilter criteria)
+    public ProcessingResult Process(LogFilter criteria)
     {
-        var matched = source.ReadLines()
-            .Select(parser.Parse)
-            .Where(entry => entry is not null && filter.IsMatch(entry, criteria))
-            .Cast<LogEntry>()
-            .ToList();
+        var matched = new List<LogEntry>();
+        int skipped = 0;
+
+        foreach (var line in source.ReadLines())
+        {
+            var entry = parser.Parse(line);
+
+            if (entry is null ||
+                !filter.IsMatch(entry, criteria))
+            {
+                skipped++;
+                continue;
+            }
+
+            matched.Add(entry);
+        }
 
         foreach (var sink in sinks)
+        {
             sink.Write(matched);
+        }
 
-        return matched;
+        return new ProcessingResult(
+            matched.AsReadOnly(),
+            matched.Count,
+            skipped);
+    }
+
+    public IReadOnlyList<LogEntry> Execute(LogFilter criteria)
+    {
+        return Process(criteria).Entries;
     }
 }
